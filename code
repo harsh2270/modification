@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood Companion Device - Technical Design</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #4ECDC4;
+        }
+        
+        .section h2 {
+            color: #2c3e50;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .diagram-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .block-diagram {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .block {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .block.sensor {
+            background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+        }
+        
+        .block.processing {
+            background: linear-gradient(135deg, #4ECDC4, #44A08D);
+        }
+        
+        .block.output {
+            background: linear-gradient(135deg, #A8E6CF, #7FCDCD);
+        }
+        
+        .arrow {
+            font-size: 2em;
+            color: #667eea;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .flowchart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .flow-step {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            min-width: 200px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .flow-step.decision {
+            background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+            border-radius: 15px;
+        }
+        
+        .ui-mockup {
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .ui-screen {
+            background: #0066cc;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .mood-display {
+            font-size: 2em;
+            margin: 10px 0;
+        }
+        
+        .suggestion-box {
+            background: #333;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+        
+        .circuit-diagram {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: monospace;
+            margin: 20px 0;
+        }
+        
+        .component {
+            display: inline-block;
+            background: #34495e;
+            padding: 8px 12px;
+            margin: 5px;
+            border-radius: 5px;
+            border: 2px solid #4ECDC4;
+        }
+        
+        .connection {
+            color: #4ECDC4;
+            font-weight: bold;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-top: 4px solid #4ECDC4;
+        }
+        
+        .feature-card h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .patent-highlight {
+            background: linear-gradient(135deg, #FFD93D, #FF6B6B);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Mood Companion Device</h1>
+            <p>Advanced Mental Health Tracking System</p>
+        </div>
+        
+        <div class="content">
+            <!-- Section 1: System Architecture -->
+            <div class="section">
+                <h2>🏗️ System Architecture Block Diagram</h2>
+                <div class="diagram-container">
+                    <div class="block-diagram">
+                        <div class="block sensor">
+                            <strong>SENSOR LAYER</strong><br><br>
+                            • Pulse Sensor (HR)<br>
+                            • Temperature Sensor<br>
+                            • Accelerometer<br>
+                            • Skin Conductance<br>
+                            • Ambient Light
+                        </div>
+                        
+                        <div class="block processing">
+                            <strong>PROCESSING UNIT</strong><br><br>
+                            • ESP32/Arduino Nano<br>
+                            • AI Mood Algorithm<br>
+                            • Data Fusion<br>
+                            • Pattern Recognition<br>
+                            • Local Storage
+                        </div>
+                        
+                        <div class="block output">
+                            <strong>OUTPUT LAYER</strong><br><br>
+                            • OLED Display<br>
+                            • Haptic Feedback<br>
+                            • LED Ring<br>
+                            • Audio Alerts<br>
+                            • Mobile App Sync
+                        </div>
+                    </div>
+                    
+                    <div class="arrow">⬇️</div>
+                    
+                    <div style="text-align: center; padding: 20px; background: #e8f4f8; border-radius: 10px;">
+                        <strong>Real-time Mood Analysis → Personalized Recommendations → Continuous Learning</strong>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Section 2: Data Flow -->
+            <div class="section">
+                <h2>🔄 Data Flow Diagram</h2>
+                <div class="diagram-container">
+                    <div class="flowchart">
+                        <div class="flow-step">📊 Sensor Data Collection</div>
+                        <div class="arrow">⬇️</div>
+                        <div class="flow-step">🔧 Signal Processing & Filtering</div>
+                        <div class="arrow">⬇️</div>
+                        <div class="flow-step">🧮 Feature Extraction</div>
+                        <div class="arrow">⬇️</div>
+                        <div class="flow-step decision">🤖 AI Mood Classification</div>
+                        <div class="arrow">⬇️</div>
+                        <div class="flow-step">📱 Display Results & Suggestions</div>
+                        <div class="arrow">⬇️</div>
+                        <div class="flow-step">💾 Store Data & Learn Patterns</div>
+                    </div>
+                    
+                    <div style="margin-top: 30px; padding: 20px; background: #fff3cd; border-radius: 10px;">
+                        <strong>🔬 Mood Algorithm Logic:</strong><br>
+                        • Heart Rate Variability Analysis<br>
+                        • Temperature Pattern Recognition<br>
+                        • Movement & Activity Correlation<br>
+                        • Multi-sensor Data Fusion<br>
+                        • Personalized Baseline Learning
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Section 3: UI Design -->
+            <div class="section">
+                <h2>📱 Device Display UI Design</h2>
+                <div class="diagram-container">
+                    <div class="ui-mockup">
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <strong>OLED Display (128x64)</strong>
+                        </div>
+                        
+                        <div class="ui-screen">
+                            <div class="mood-display">😊 HAPPY</div>
+                            <div>Confidence: 87%</div>
+                            <div style="font-size: 0.8em; margin-top: 10px;">
+                                HR: 72 bpm | Temp: 36.5°C
+                            </div>
+                        </div>
+                        
+                        <div class="suggestion-box">
+                            💡 SUGGESTION:<br>
+                            "Great energy! Perfect time<br>
+                            for creative work or exercise"
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; margin-top: 15px; font-size: 0.8em;">
+                            <span>🔋 85%</span>
+                            <span>📶 WiFi</span>
+                            <span>⏰ 14:32</span>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <strong>🎨 UI Features:</strong>
+                        <ul>
+                            <li>Large mood emoji with confidence percentage</li>
+                            <li>Real-time physiological data display</li>
+                            <li>Contextual suggestions based on detected mood</li>
+                            <li>Battery, connectivity, and time indicators</li>
+                            <li>Smooth transitions between mood states</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Section 4: Circuit Diagram -->
+            <div class="section">
+                <h2>⚡ Circuit Connection Diagram</h2>
+                <div class="circuit-diagram">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <strong>ESP32 MICROCONTROLLER - PIN CONNECTIONS</strong>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <strong>SENSOR CONNECTIONS:</strong><br><br>
+                            <div class="component">Pulse Sensor</div> → <span class="connection">GPIO34 (ADC)</span><br>
+                            <div class="component">DS18B20 Temp</div> → <span class="connection">GPIO4 (Digital)</span><br>
+                            <div class="component">MPU6050 Accel</div> → <span class="connection">GPIO21/22 (I2C)</span><br>
+                            <div class="component">Skin Conductance</div> → <span class="connection">GPIO35 (ADC)</span><br>
+                        </div>
+                        
+                        <div>
+                            <strong>OUTPUT CONNECTIONS:</strong><br><br>
+                            <div class="component">OLED Display</div> → <span class="connection">GPIO21/22 (I2C)</span><br>
+                            <div class="component">Haptic Motor</div> → <span class="connection">GPIO18 (PWM)</span><br>
+                            <div class="component">NeoPixel Ring</div> → <span class="connection">GPIO19 (Digital)</span><br>
+                            <div class="component">Buzzer</div> → <span class="connection">GPIO5 (PWM)</span><br>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px; padding: 15px; background: #34495e; border-radius: 8px;">
+                        <strong>POWER MANAGEMENT:</strong><br>
+                        • 3.7V Li-Po Battery (2000mAh)<br>
+                        • TP4056 Charging Module<br>
+                        • AMS1117 3.3V Regulator<br>
+                        • Power Switch with LED Indicator
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Section 5: Patent-Worthy Features -->
+            <div class="section">
+                <h2>🏆 Patent-Worthy Unique Features</h2>
+                
+                <div class="patent-highlight">
+                    💡 CORE INNOVATION: Multi-Modal Physiological Mood Detection with Adaptive Learning
+                </div>
+                
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>🧠 Adaptive AI Algorithm</h3>
+                        <p>Self-learning mood prediction that adapts to individual physiological patterns and improves accuracy over time through personalized baseline establishment.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>🔄 Context-Aware Sensing</h3>
+                        <p>Combines multiple sensors with environmental context (time, location, activity) to provide more accurate mood predictions than single-sensor solutions.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>⚡ Real-Time Feedback Loop</h3>
+                        <p>Immediate haptic and visual feedback with mood-specific suggestions, creating an interactive mental health support system.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>🎯 Proactive Intervention</h3>
+                        <p>Predictive mood degradation detection that triggers preventive wellness suggestions before negative mood states fully develop.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>🔐 Privacy-First Design</h3>
+                        <p>Local processing with encrypted cloud sync ensures sensitive mental health data remains secure while enabling insights.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>🌈 Multi-Modal Output</h3>
+                        <p>Synchronized visual, haptic, and audio feedback creates immersive mood awareness experience tailored to user preferences.</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; padding: 20px; background: #d1ecf1; border-radius: 10px;">
+                    <strong>🚀 Additional Patent Opportunities:</strong>
+                    <ul>
+                        <li><strong>Mood Clustering Algorithm:</strong> Novel method for grouping similar emotional states</li>
+                        <li><strong>Intervention Timing System:</strong> Optimal moment detection for mental health suggestions</li>
+                        <li><strong>Physiological Pattern Recognition:</strong> Unique biomarker combinations for mood states</li>
+                        <li><strong>Adaptive Feedback Mechanism:</strong> Learning system for personalized notification preferences</li>
+                        <li><strong>Emergency Mood Detection:</strong> Critical mental state alerts with automated support contact</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Section 6: Technical Specifications -->
+            <div class="section">
+                <h2>🔧 Technical Specifications</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>Hardware Specs</h3>
+                        <ul>
+                            <li>ESP32 240MHz Dual-Core</li>
+                            <li>4MB Flash, 520KB RAM</li>
+                            <li>WiFi + Bluetooth 5.0</li>
+                            <li>12-bit ADC Resolution</li>
+                            <li>Low Power: <1mA Sleep</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>Sensors Package</h3>
+                        <ul>
+                            <li>Heart Rate: 30-200 BPM</li>
+                            <li>Temperature: ±0.1°C</li>
+                            <li>3-Axis Accelerometer</li>
+                            <li>Skin Conductance: μS Range</li>
+                            <li>Ambient Light: Lux Sensing</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>Form Factor</h3>
+                        <ul>
+                            <li>Wearable: 45mm x 35mm</li>
+                            <li>Weight: <50g</li>
+                            <li>IP65 Water Resistant</li>
+                            <li>Soft Silicone Band</li>
+                            <li>Medical-Grade Materials</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>Battery Life</h3>
+                        <ul>
+                            <li>Active Use: 2-3 Days</li>
+                            <li>Standby: 7 Days</li>
+                            <li>Quick Charge: 2 Hours</li>
+                            <li>USB-C Charging</li>
+                            <li>Battery Health Monitoring</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
